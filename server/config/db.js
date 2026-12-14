@@ -36,14 +36,19 @@ export async function connectDB() {
     if (!fs.existsSync(dbPath)) {
       fs.mkdirSync(dbPath, { recursive: true });
     }
+    const instanceOpts = {
+      ip: '127.0.0.1',
+      port: 27017,
+      dbPath,
+      storageEngine: 'wiredTiger',
+    };
     memoryServer = await MongoMemoryServer.create({
-      instance: {
-        dbPath,
-        storageEngine: 'wiredTiger',
-      },
+      instance: instanceOpts,
     }).catch(async () => {
-      // Fallback to pure in-memory ephemeral storage if wiredTiger lock/platform check fails
-      return MongoMemoryServer.create();
+      // Fallback to dynamic port if 27017 cannot be bound, or ephemeral storage if wiredTiger check fails
+      return MongoMemoryServer.create({
+        instance: { dbPath, storageEngine: 'wiredTiger' },
+      }).catch(() => MongoMemoryServer.create());
     });
 
     const memUri = memoryServer.getUri('relaydrop');
