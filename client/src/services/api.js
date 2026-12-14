@@ -1,16 +1,23 @@
 import axios from 'axios';
 
+const PROD_RENDER_API = 'https://relaydrop-back.onrender.com/api';
+const PROD_RENDER_SOCKET = 'https://relaydrop-back.onrender.com';
+
+function isDeployedBrowserHost() {
+  return (
+    typeof window !== 'undefined' &&
+    !['localhost', '127.0.0.1'].includes(window.location.hostname)
+  );
+}
+
 function resolveApiBaseUrl() {
   const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-  if (!raw) {
-    if (
-      typeof window !== 'undefined' &&
-      window.location.hostname === 'relydrop.vercel.app'
-    ) {
-      return 'https://relaydrop-back.onrender.com/api';
+  if (isDeployedBrowserHost() && (!raw || raw.includes('localhost') || raw.includes('127.0.0.1'))) {
+    if (window.location.hostname.endsWith('.vercel.app')) {
+      return PROD_RENDER_API;
     }
-    return '/api';
   }
+  if (!raw) return '/api';
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
     return raw.endsWith('/api') ? raw : `${raw}/api`;
   }
@@ -21,6 +28,11 @@ export const API_BASE_URL = resolveApiBaseUrl();
 
 export function getSocketBaseUrl() {
   const explicit = (import.meta.env.VITE_SOCKET_URL || '').trim().replace(/\/+$/, '');
+  if (isDeployedBrowserHost() && explicit && (explicit.includes('localhost') || explicit.includes('127.0.0.1'))) {
+    if (window.location.hostname.endsWith('.vercel.app')) {
+      return PROD_RENDER_SOCKET;
+    }
+  }
   if (explicit) return explicit;
   if (API_BASE_URL.startsWith('http://') || API_BASE_URL.startsWith('https://')) {
     return API_BASE_URL.replace(/\/api$/, '');
