@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
-import { api } from '../services/api';
+import { api, getSocketBaseUrl } from '../services/api';
 
 const AuthContext = createContext(null);
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin;
+const SOCKET_URL = getSocketBaseUrl();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {

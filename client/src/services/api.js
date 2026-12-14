@@ -1,10 +1,28 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '/api';
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    return raw.endsWith('/api') ? raw : `${raw}/api`;
+  }
+  return raw;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+export function getSocketBaseUrl() {
+  const explicit = (import.meta.env.VITE_SOCKET_URL || '').trim().replace(/\/+$/, '');
+  if (explicit) return explicit;
+  if (API_BASE_URL.startsWith('http://') || API_BASE_URL.startsWith('https://')) {
+    return API_BASE_URL.replace(/\/api$/, '');
+  }
+  return window.location.origin;
+}
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 60000,
 });
 
 api.interceptors.request.use((config) => {
