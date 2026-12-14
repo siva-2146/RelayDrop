@@ -2,7 +2,15 @@ import axios from 'axios';
 
 function resolveApiBaseUrl() {
   const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-  if (!raw) return '/api';
+  if (!raw) {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname === 'relydrop.vercel.app'
+    ) {
+      return 'https://relaydrop-back.onrender.com/api';
+    }
+    return '/api';
+  }
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
     return raw.endsWith('/api') ? raw : `${raw}/api`;
   }
